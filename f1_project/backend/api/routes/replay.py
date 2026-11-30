@@ -4,6 +4,8 @@ from pydantic import BaseModel
 from repositories.replay_repository import replay_repo
 from core.schemas import ReplayResponse
 from services.ingestion_service import ingest_race_data
+from services.replay_grid_service import get_starting_grid
+from services.replay_timing_service import get_race_timing
 
 router = APIRouter()
 
@@ -36,6 +38,22 @@ def get_replay_bounds(year: int, track: str):
     except Exception as e:
         print(f"Error retrieving bounds for {year}_{track}: {e}")
         raise HTTPException(status_code=500, detail="Internal error retrieving telemetry bounds")
+
+
+@router.get("/service/replay/{year}/{track}/grid", tags=["Replay service"])
+def get_replay_grid(year: int, track: str):
+    try:
+        return {"grid_positions": get_starting_grid(year, track)}
+    except Exception:
+        raise HTTPException(status_code=503, detail="No se pudo obtener la parrilla de salida")
+
+
+@router.get("/service/replay/{year}/{track}/timing", tags=["Replay service"])
+def get_replay_timing(year: int, track: str):
+    try:
+        return {"timing": get_race_timing(year, track)}
+    except Exception:
+        raise HTTPException(status_code=503, detail="No se pudo obtener el cronometraje")
 
 
 @router.get("/service/replay/{year}/{track}", tags=["Replay service"]) #

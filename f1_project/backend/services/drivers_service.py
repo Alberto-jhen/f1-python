@@ -36,31 +36,31 @@ def _resolve_latest_event(year: int):
 def get_driver_profile(driver_number: int):
     base_url = openF1_url or "https://api.openf1.org/v1"
     url = f"{base_url}/drivers?driver_number={driver_number}"
+    response = requests.get(url, timeout=5)
+    response.raise_for_status()
+    data = response.json()
+    if not isinstance(data, list) or any(not isinstance(record, dict) for record in data):
+        raise requests.RequestException("Invalid driver profile response from OpenF1")
+    if not data:
+        return None
 
-    try:
-        response = requests.get(url, timeout=5)
-        data = response.json()
-
-        if data:
-            records = list(reversed(data))
-            
-            best_record = next(
-                (r for r in records if r.get('country_code') and "fallback" not in r.get('headshot_url', '')),
-                records[0]
-            )
-            
-            return {
-                "name": best_record.get('full_name'),
-                "acronym": best_record.get('name_acronym'),
-                "team": best_record.get('team_name'),
-                "team_color": f"#{best_record.get('team_colour')}",
-                "country": best_record.get('country_code'), 
-                "image": best_record.get('headshot_url')
-            }
-        
-        return {"error": "No se encontraron datos para el piloto en la busqueda en openF1"}
-    except Exception as e:
-        return {"error": str(e)}
+    records = list(reversed(data))
+    best_record = next(
+        (
+            record for record in records
+            if record.get("country_code")
+            and "fallback" not in (record.get("headshot_url") or "")
+        ),
+        records[0],
+    )
+    return {
+        "name": best_record.get("full_name"),
+        "acronym": best_record.get("name_acronym"),
+        "team": best_record.get("team_name"),
+        "team_color": f"#{best_record.get('team_colour')}",
+        "country": best_record.get("country_code"),
+        "image": best_record.get("headshot_url"),
+    }
     
 
 def get_season_driver_full_names(year: int, event_name: str, session_type: str):

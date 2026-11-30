@@ -134,9 +134,12 @@ describe('SeasonForecast', () => {
         ]);
         expect(screen.getByText(/El orden se basa en los puntos finales estimados/))
             .toBeInTheDocument();
-        expect(screen.getByRole('row', { name: /Russell/ })).toHaveTextContent('0.00%');
-        expect(screen.getByRole('row', { name: /Hamilton/ })).toHaveTextContent('0.05%');
-        expect(screen.getByRole('row', { name: /Verstappen/ })).toHaveTextContent('0.05%');
+        expect(within(screen.getByRole('row', { name: /Russell/ })).getAllByRole('cell').at(-1))
+            .toHaveTextContent(/^0[.,]00\s*%$/);
+        expect(within(screen.getByRole('row', { name: /Hamilton/ })).getAllByRole('cell').at(-1))
+            .toHaveTextContent(/^0[.,]05\s*%$/);
+        expect(within(screen.getByRole('row', { name: /Verstappen/ })).getAllByRole('cell').at(-1))
+            .toHaveTextContent(/^0[.,]05\s*%$/);
         expect(displayedProbabilities.reduce((sum, value) => sum + value, 0))
             .toBeCloseTo(100, 2);
     });

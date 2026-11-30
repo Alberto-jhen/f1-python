@@ -253,7 +253,7 @@ export function ProfileHeader({ user, userId, editable, onProfileUpdated }) {
           </h1>
           <p className='text-zinc-400 text-sm mt-1'>@{username}</p>
           {biography && (
-            <p className='text-zinc-400 text-sm mt-3 max-w-xl leading-relaxed break-all whitespace-pre-wrap'>
+            <p className='text-zinc-400 text-sm mt-3 max-w-xl leading-relaxed break-normal whitespace-pre-wrap'>
               {biography}
             </p>
           )}
