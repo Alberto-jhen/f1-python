@@ -4,6 +4,15 @@ const BASE_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 type ApiErrorBody = {
     detail?: string;
 };
+export class ApiError extends Error {
+    readonly status: number;
+
+    constructor(status: number, message: string) {
+        super(message);
+        this.name = 'ApiError';
+        this.status = status;
+    }
+}
 
 export type SeasonForecastStanding = {
     position: number;
@@ -142,6 +151,14 @@ export type ReplayBounds = {
     end_time: number;
 };
 
+export type ReplayGrid = {
+    grid_positions: Record<string, number>;
+};
+
+export type ReplayTiming = {
+    timing: Record<string, [number, number, number | string | null][]>;
+};
+
 export type ReplayTelemetryRow = {
     session_id: string;
     driver: string;
@@ -243,12 +260,28 @@ export const fetchSeasonForecast = async (
 
 export const fetchDriverProfile = async (driver_num: number | string): Promise<DriverProfile> => {
     const response = await fetch(`${BASE_URL}/driver/profile/${driver_num}`);
-    if (!response.ok) throw new Error('Error en la API al hacer el fetch del JSON del perfil del piloto');
+    if (!response.ok) {
+        const errorData: unknown = await response.json().catch(() => null);
+        const detail = (
+            typeof errorData === 'object'
+            && errorData !== null
+            && 'detail' in errorData
+            && typeof errorData.detail === 'string'
+        ) ? errorData.detail : null;
+        const messages: Record<number, string> = {
+            400: 'El número de piloto no es válido',
+            404: 'No se encontró el perfil del piloto',
+            500: 'Error interno al obtener el perfil del piloto',
+        };
+        throw new ApiError(
+            response.status,
+            detail || messages[response.status] || 'Error al obtener el perfil del piloto',
+        );
+    }
     return (await response.json()) as DriverProfile;
 };
 
 export const fetchSeasonHeatmapData = async (year: number): Promise<PointsHeatmapData> => {
-    console.log("Entra en el fetch que toca");
     const response = await fetch(`${BASE_URL}/data/points/heatmap/${year}`);
     if (!response.ok) throw new Error('Error en la API al hacer el fetch del JSON de la función heatmap de puntos por temporada');
     return (await response.json()) as PointsHeatmapData;
@@ -498,6 +531,32 @@ export const getReplayBounds = async (
         console.error('Fetch error en getReplayBounds: ', error);
         throw error;
     }
+};
+
+export const getReplayGrid = async (
+    year: number | string,
+    track: string,
+    signal?: AbortSignal,
+    ): Promise<ReplayGrid> => {
+    const response = await fetch(
+        `${BASE_URL}/service/replay/${year}/${encodeURIComponent(track)}/grid`,
+        { signal },
+    );
+    if (!response.ok) throw new Error('No se pudo obtener la parrilla de salida');
+    return (await response.json()) as ReplayGrid;
+};
+
+export const getReplayTiming = async (
+    year: number | string,
+    track: string,
+    signal?: AbortSignal,
+    ): Promise<ReplayTiming> => {
+    const response = await fetch(
+        `${BASE_URL}/service/replay/${year}/${encodeURIComponent(track)}/timing`,
+        { signal },
+    );
+    if (!response.ok) throw new Error('No se pudo obtener el cronometraje');
+    return (await response.json()) as ReplayTiming;
 };
 
 export const deployReplayService = async (
