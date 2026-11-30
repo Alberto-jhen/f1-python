@@ -1,7 +1,7 @@
 import pytest
 from fastapi.routing import APIRoute
 from httpx import ASGITransport, AsyncClient, Response
-from fastf1.core import DataNotLoadedError
+from fastf1.exceptions import DataNotLoadedError
 
 import api.routes.predict as predict_route
 from main import app as api_app

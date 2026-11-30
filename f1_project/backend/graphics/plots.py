@@ -4,8 +4,8 @@ import matplotlib.ticker as mtick
 import pandas as pd
 import fastf1
 import fastf1.plotting
-from fastf1.core import InvalidSessionError, NoLapDataError
 from fastf1.core import Laps
+from fastf1.exceptions import InvalidSessionError, NoLapDataError
 from timple.timedelta import strftimedelta
 import plotly.express as px
 from plotly.io import show

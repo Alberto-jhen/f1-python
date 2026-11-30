@@ -3,7 +3,8 @@ fastapi>=0.100.0
 uvicorn[standard]>=0.23.0
 
 # F1 data
-fastf1>=3.0.0
+# InvalidSessionError is scheduled for removal in 3.11.
+fastf1>=3.8.0,<3.11.0
 
 # Visualización
 matplotlib>=3.7.0

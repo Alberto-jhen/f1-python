@@ -12,7 +12,7 @@ from __future__ import annotations
 import fastf1
 import pandas as pd
 from fastapi import APIRouter, HTTPException
-from fastf1.core import DataNotLoadedError, InvalidSessionError, NoLapDataError
+from fastf1.exceptions import DataNotLoadedError, InvalidSessionError, NoLapDataError
 
 import services.ml_service as ml_service
 from core.schemas import DegradationPredictionResponse
