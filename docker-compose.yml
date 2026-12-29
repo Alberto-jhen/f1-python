@@ -1,0 +1,51 @@
+# Full local stack: FastAPI backend + React frontend (nginx) + supabase-insert-helper.
+# The Go helper is NOT redefined here: its own generic docker-compose.yml is included
+# as-is so it stays reusable by any other application. Override its location with
+# SUPABASE_INSERT_HELPER_DIR (see .env.example) if your checkout lives elsewhere.
+name: f1-insights
+
+include:
+  - path: ${SUPABASE_INSERT_HELPER_DIR:-/Users/albertomoranreina/Documents/Personal/micro-TFG/supabase-insert-helper}/docker-compose.yml
+    required: false
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: f1_project/backend/Dockerfile
+    image: f1-insights-backend
+    container_name: f1-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: f1_project/backend/.env
+        required: false
+    environment:
+      # Browser origin of the nginx-served frontend (host-mapped port).
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    volumes:
+      # FastF1 HTTP cache survives rebuilds (core/config.py uses ./cache_fastf1).
+      - fastf1_cache:/app/cache_fastf1
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: f1_project/frontend/f1-stats
+      dockerfile: Dockerfile
+      args:
+        # Baked into the bundle at build time. The browser talks to the host-mapped
+        # ports, so localhost defaults are correct for local development.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_IMAGE_UPLOAD_API_URL: ${VITE_IMAGE_UPLOAD_API_URL:-http://localhost:8081}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+    image: f1-insights-frontend
+    container_name: f1-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  fastf1_cache:

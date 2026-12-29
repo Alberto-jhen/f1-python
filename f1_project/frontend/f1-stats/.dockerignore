@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+cache_fastf1
+.git
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+data/globe.json
+src/**/*.test.*
+src/test
+Dockerfile
+.dockerignore

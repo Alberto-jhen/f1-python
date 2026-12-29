@@ -1,0 +1,31 @@
+# Build context for f1_project/backend/Dockerfile (repo root).
+# Keep only requirements.txt and f1_project/backend/{code,data,models}.
+.git
+.github
+.venv
+venv
+env
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.DS_Store
+**/node_modules
+**/dist
+**/coverage
+**/cache_fastf1
+**/*.sqlite
+**/.env
+**/.env.*
+f1_project/frontend
+f1_project/backend/tests
+f1_project/backend/modules
+supabase
+state
+htmlcov
+docs
+*.md
+help.txt
+Makefile
+docker-compose*.yml
+.dockerignore
